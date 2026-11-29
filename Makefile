@@ -2,7 +2,7 @@ NAME	= codexion
 CC		= cc
 CFLAGS	= -Wall -Wextra -Werror -pthread
 
-SRCS	= codexion.c parse.c time.c      
+SRCS	= codexion.c parse.c time.c init.c cleanup.c
 OBJS	= $(SRCS:.c=.o) 
 
 all: $(NAME)

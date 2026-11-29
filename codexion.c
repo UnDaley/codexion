@@ -6,7 +6,7 @@
 /*   By: mtopal <mtopal@student.42istanbul.com.tr>  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 15:40:43 by mtopal            #+#    #+#             */
-/*   Updated: 2026/11/28 22:06:23 by mtopal           ###   ########.fr       */
+/*   Updated: 2026/11/29 19:22:06 by mtopal           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,12 +21,10 @@ int	main(int argc, char **argv)
 		printf("Error: invalid arguments\n");
 		return (1);
 	}
-	printf("coders=%d burnout=%ld scheduler=%d\n",
-		sim.n_coders, sim.t_burnout, sim.scheduler);
-	long	start;
-
-	start = get_time_ms();
-	precise_sleep(200);
-	printf("gecen sure: %ld ms\n", get_time_ms() - start);
+	if (init_sim(&sim))
+		return (1);
+	printf("coder 1: sol=%p sag=%p\n",
+		(void *) sim.coders[0].left, (void *) sim.coders[0].right);
+	cleanup_sim(&sim);
 	return (0);
 }

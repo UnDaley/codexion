@@ -28,22 +28,20 @@
 | P2 | codexion.h + parse.c | ✅ Bitti, 11 test geçti |
 | P3 | time.c (`get_time_ms`, `precise_sleep`) | ✅ Bitti, 200 ms ölçüldü |
 | P4 | codexion.h struct'ları | ✅ `t_dongle`, `t_coder`, `t_sim` yazıldı |
-| P4 | init.c (`init_dongles`, `init_coders`, `init_sim`) | ⏳ **ŞU AN BURADAYIZ** |
-| P4 | cleanup.c (mutex destroy + free) + valgrind | ⬜ |
-| P5 | log.c (log_mutex ile korunan çıktı) | ⬜ |
+| P4 | init.c (`init_dongles`, `init_coders`, `init_sim`) | ✅ Bitti, norminette OK |
+| P4 | cleanup.c (`cleanup_sim`: mutex destroy + free) + valgrind | ✅ Bitti, 0 leak |
+| P5 | log.c (log_mutex ile korunan çıktı) | ⏳ **ŞU AN BURADAYIZ** |
 | P6 | coder.c (dongle'sız basit döngü) | ⬜ |
 | P7 | heap.c + dongle.c (priority queue, FIFO/EDF, cooldown, cond var) | ⬜ |
 | P8 | monitor.c (burnout tespiti ≤10 ms, durdurma) | ⬜ |
 | P9 | README (İngilizce), norminette, helgrind/valgrind | ⬜ |
 
-## Şu anki adım: init.c
+## Şu anki adım: log.c
 
-- `init_dongles`: `malloc` + her dongle için `pthread_mutex_init`, `taken = 0`, `free_at = 0`
-- `init_coders` (kendim yazacağım): `id = i + 1`, `compile_count = 0`, `last_compile = 0`,
-  `state_mutex` init, `left = &sim->dongles[i]`, `right = &sim->dongles[(i + 1) % n]`, `sim = sim`
-- `init_sim`: `stop = 0`, pointer'lar `NULL`, `stop_mutex` ve `log_mutex` init, sonra ikisini çağır
-- Sonra: header'a `int init_sim(t_sim *sim);`, Makefile `SRCS`'e `init.c`
-- Cevaplanacak soru: `n_coders = 1` iken `left` ve `right` neyi gösterir?
+- `log_state(coder, mesaj)`: `log_mutex` kilitle, `get_time_ms() - start_time` ile `X mesaj` yazdır, kilidi aç
+- `stop` bayrağı set edilmişse mesaj basma (burnout mesajı hariç)
+- Sonra: header prototipi, Makefile `SRCS`'e `log.c`
+- Not: 1 coder iken `left` ve `right` aynı dongle'ı gösteriyor (test edildi) → coder.c'de özel durum
 
 ## Tasarım kararları
 
@@ -74,6 +72,19 @@
 - [ ] `thread_deneme.c`, `deneme`, `a.out`, `.vscode/`, bu dosyayı sil
 - [ ] main'deki test `printf` satırlarını sil
 - [ ] norminette, valgrind, helgrind / `-fsanitize=thread`
+
+## Son yapılanlar (2026-11-29)
+
+- init.c bitti: `init_dongles`, `init_coders`, `init_sim` (norminette OK)
+- cleanup.c bitti: `cleanup_sim` (dongle + coder + stop + log mutex destroy, free). valgrind: 0 leak
+- main geçici olarak şunu yapıyor: parse_args → init_sim → test printf → cleanup_sim (test printf'i sonra silinecek)
+- `.gitignore`: `*.o`, `codexion`, `a.out`, `deneme` eklendi, repodan çıkarıldı
+- Test: 1 coder iken `left` ve `right` aynı dongle'ı gösteriyor (beklenen)
+- Öğrenilen: `.` ve `->` farkı, `struct s_sim` ön bildirimi (t_coder içinde t_sim henüz yok),
+  mutex_init neden şart (malloc içini temizlemez), her dongle'ın ayrı mutex'i neden var
+- Editör uyarısı: Claude dosyayı diskten değiştirirse sekmede "kaydedilmemiş" görünür.
+  Ctrl+S yapma, `File: Revert File` ile diskteki hali yükle.
+- `coders.sim` adında 0 baytlık başıboş dosya var, silinecek
 
 ## Not
 

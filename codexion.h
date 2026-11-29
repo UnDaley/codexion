@@ -6,7 +6,7 @@
 /*   By: mtopal <mtopal@student.42istanbul.com.tr>  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 19:09:13 by mtopal            #+#    #+#             */
-/*   Updated: 2026/11/28 22:03:10 by mtopal           ###   ########.fr       */
+/*   Updated: 2026/11/29 19:22:09 by mtopal           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,5 +64,6 @@ typedef struct s_sim
 int		parse_args(int argc, char **argv, t_sim *sim);
 long	get_time_ms(void);
 void	precise_sleep(long ms);
-
+int		init_sim(t_sim *sim);
+void	cleanup_sim(t_sim *sim);
 #endif
