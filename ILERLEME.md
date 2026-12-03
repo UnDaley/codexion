@@ -31,18 +31,28 @@
 | P4 | init.c (`init_dongles`, `init_coders`, `init_sim`) | ✅ Bitti, norminette OK |
 | P4 | cleanup.c (`cleanup_sim`: mutex destroy + free) + valgrind | ✅ Bitti, 0 leak |
 | P5 | log.c (`log_state`, `is_stopped`) | ✅ Bitti, norminette + valgrind OK |
-| P6 | coder.c (dongle'sız basit döngü) | ⏳ **ŞU AN BURADAYIZ** |
-| P7 | heap.c + dongle.c (priority queue, FIFO/EDF, cooldown, cond var) | ⬜ |
+| P6 | coder.c (dongle'sız basit döngü) | ✅ Bitti |
+| P7 | heap.c + dongle.c (priority queue, FIFO/EDF, cooldown, cond var) | ⏳ **ŞU AN BURADAYIZ** (henüz kod yok) |
 | P8 | monitor.c (burnout tespiti ≤10 ms, durdurma) | ⬜ |
 | P9 | README (İngilizce), norminette, helgrind/valgrind | ⬜ |
 
-## Şu anki adım: coder.c
+## Sıradaki: P7 alt adımları (en zor bölüm)
+
+1. Condition variable'ı küçük deneme programıyla öğren ← **buradan devam**
+2. Sadece mutex ile dongle al/bırak, deadlock'u engelle
+3. Cooldown ekle
+4. Cond variable ile bekleme
+5. Heap'i tek başına yaz ve test et
+6. Heap'i dongle'a bağla (FIFO, sonra EDF)
+7. 1 coder özel durumu
+
+## Biten adım: coder.c
 
 - ✅ Adım 1: `coder_routine` + `start_coders` (`pthread_create` / `pthread_join`)
 - ✅ Adım 2: döngü compile → debug → refactor, `state_mutex` ile `last_compile` ve `compile_count` güncelleniyor
   (2026-12-03 test: 2 coder → 18 satır, norminette + valgrind + helgrind temiz)
-- ⬜ Sıradaki: `init_coders` içinde `last_compile = sim->start_time` (şu an 0, monitor için gerekli)
-- ⬜ `pthread_create` başarısız olursa açılmış thread'leri join etmek
+- ✅ `init_coders` içinde `last_compile = sim->start_time` (burnout süresi simülasyon başından sayılır)
+- ✅ `pthread_create` başarısız olursa açılmış thread'ler join ediliyor, `start_coders` 1 döndürüyor (P6 bitti)
 - Not: `.vscode/settings.json` içinde `normFormatter.formatOnSave: false` (eklenti girintiyi bozuyordu)
 - Not: 1 coder iken `left` ve `right` aynı dongle → özel durum (P7)
 

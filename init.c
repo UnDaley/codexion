@@ -42,7 +42,7 @@ static int	init_coders(t_sim *sim)
 	{
 		sim->coders[i].id = i + 1;
 		sim->coders[i].compile_count = 0;
-		sim->coders[i].last_compile = 0;
+		sim->coders[i].last_compile = sim->start_time;
 		pthread_mutex_init(&sim->coders[i].state_mutex, NULL);
 		sim->coders[i].left = &sim->dongles[i];
 		sim->coders[i].right = &sim->dongles[(i + 1) % sim->n_coders];

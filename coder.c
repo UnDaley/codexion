@@ -6,7 +6,7 @@
 /*   By: mtopal <mtopal@student.42istanbul.com.tr>  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:27:47 by mtopal            #+#    #+#             */
-/*   Updated: 2026/12/03 18:07:35 by mtopal           ###   ########.fr       */
+/*   Updated: 2026/12/03 18:37:02 by mtopal           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,20 +38,22 @@ static void	*coder_routine(void *arg)
 int	start_coders(t_sim *sim)
 {
 	int	i;
+	int	created;
 
 	i = 0;
 	while (i < sim->n_coders)
 	{
 		if (pthread_create(&sim->coders[i].thread, NULL,
 				coder_routine, &sim->coders[i]))
-			return (1);
+			break ;
 		i++;
 	}
+	created = i;
 	i = 0;
-	while (i < sim->n_coders)
+	while (i < created)
 	{
 		pthread_join(sim->coders[i].thread, NULL);
 		i++;
 	}
-	return (0);
+	return (created != sim->n_coders);
 }
