@@ -6,7 +6,7 @@
 /*   By: mtopal <mtopal@student.42istanbul.com.tr>  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 15:40:43 by mtopal            #+#    #+#             */
-/*   Updated: 2026/11/29 19:22:06 by mtopal           ###   ########.fr       */
+/*   Updated: 2026/12/03 17:03:47 by mtopal           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,8 +23,11 @@ int	main(int argc, char **argv)
 	}
 	if (init_sim(&sim))
 		return (1);
-	printf("coder 1: sol=%p sag=%p\n",
-		(void *) sim.coders[0].left, (void *) sim.coders[0].right);
+	if (start_coders(&sim))
+	{
+		cleanup_sim(&sim);
+		return (1);
+	}
 	cleanup_sim(&sim);
 	return (0);
 }

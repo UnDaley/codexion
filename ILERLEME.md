@@ -17,7 +17,7 @@
 - [x] Aynı adresi paylaşma tuzağı (`&i`) → her thread'e kendi kutusu (`ids[i]`, struct)
 - [x] Struct ile thread'e veri gönderme, `.` ve `->` farkı
 - [x] Data race: sayaç deneyi (3.000.000 yerine ~1.500.000 çıktı), `sayac++` = oku/arttır/yaz
-- [ ] Mutex pratiği (sayaç deneyinde kilit ekleme) — atlandı, log.c'de yapılacak
+- [x] Mutex pratiği: lock / unlock (log.c'de `log_mutex` ve `stop_mutex`)
 - [ ] Condition variable
 
 ## Proje adımları
@@ -30,18 +30,21 @@
 | P4 | codexion.h struct'ları | ✅ `t_dongle`, `t_coder`, `t_sim` yazıldı |
 | P4 | init.c (`init_dongles`, `init_coders`, `init_sim`) | ✅ Bitti, norminette OK |
 | P4 | cleanup.c (`cleanup_sim`: mutex destroy + free) + valgrind | ✅ Bitti, 0 leak |
-| P5 | log.c (log_mutex ile korunan çıktı) | ⏳ **ŞU AN BURADAYIZ** |
-| P6 | coder.c (dongle'sız basit döngü) | ⬜ |
+| P5 | log.c (`log_state`, `is_stopped`) | ✅ Bitti, norminette + valgrind OK |
+| P6 | coder.c (dongle'sız basit döngü) | ⏳ **ŞU AN BURADAYIZ** |
 | P7 | heap.c + dongle.c (priority queue, FIFO/EDF, cooldown, cond var) | ⬜ |
 | P8 | monitor.c (burnout tespiti ≤10 ms, durdurma) | ⬜ |
 | P9 | README (İngilizce), norminette, helgrind/valgrind | ⬜ |
 
-## Şu anki adım: log.c
+## Şu anki adım: coder.c
 
-- `log_state(coder, mesaj)`: `log_mutex` kilitle, `get_time_ms() - start_time` ile `X mesaj` yazdır, kilidi aç
-- `stop` bayrağı set edilmişse mesaj basma (burnout mesajı hariç)
-- Sonra: header prototipi, Makefile `SRCS`'e `log.c`
-- Not: 1 coder iken `left` ve `right` aynı dongle'ı gösteriyor (test edildi) → coder.c'de özel durum
+- ✅ Adım 1: `coder_routine` + `start_coders` (`pthread_create` / `pthread_join`)
+- ✅ Adım 2: döngü compile → debug → refactor, `state_mutex` ile `last_compile` ve `compile_count` güncelleniyor
+  (2026-12-03 test: 2 coder → 18 satır, norminette + valgrind + helgrind temiz)
+- ⬜ Sıradaki: `init_coders` içinde `last_compile = sim->start_time` (şu an 0, monitor için gerekli)
+- ⬜ `pthread_create` başarısız olursa açılmış thread'leri join etmek
+- Not: `.vscode/settings.json` içinde `normFormatter.formatOnSave: false` (eklenti girintiyi bozuyordu)
+- Not: 1 coder iken `left` ve `right` aynı dongle → özel durum (P7)
 
 ## Tasarım kararları
 
@@ -77,14 +80,14 @@
 
 - init.c bitti: `init_dongles`, `init_coders`, `init_sim` (norminette OK)
 - cleanup.c bitti: `cleanup_sim` (dongle + coder + stop + log mutex destroy, free). valgrind: 0 leak
-- main geçici olarak şunu yapıyor: parse_args → init_sim → test printf → cleanup_sim (test printf'i sonra silinecek)
+- main geçici olarak `log_state` testi yapıyor (coder.c'de değişecek)
 - `.gitignore`: `*.o`, `codexion`, `a.out`, `deneme` eklendi, repodan çıkarıldı
 - Test: 1 coder iken `left` ve `right` aynı dongle'ı gösteriyor (beklenen)
 - Öğrenilen: `.` ve `->` farkı, `struct s_sim` ön bildirimi (t_coder içinde t_sim henüz yok),
   mutex_init neden şart (malloc içini temizlemez), her dongle'ın ayrı mutex'i neden var
 - Editör uyarısı: Claude dosyayı diskten değiştirirse sekmede "kaydedilmemiş" görünür.
   Ctrl+S yapma, `File: Revert File` ile diskteki hali yükle.
-- `coders.sim` adında 0 baytlık başıboş dosya var, silinecek
+- (2026-12-02) log.c bitti. Kilit sırası: önce `log_mutex`, sonra `stop_mutex` (tersi yapılmamalı)
 
 ## Not
 

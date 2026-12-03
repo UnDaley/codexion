@@ -6,7 +6,7 @@
 /*   By: mtopal <mtopal@student.42istanbul.com.tr>  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 22:04:44 by mtopal            #+#    #+#             */
-/*   Updated: 2026/11/29 18:39:41 by mtopal           ###   ########.fr       */
+/*   Updated: 2026/12/03 18:30:13 by mtopal           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,6 +54,7 @@ static int	init_coders(t_sim *sim)
 
 int	init_sim(t_sim *sim)
 {
+	sim->start_time = get_time_ms();
 	sim->stop = 0;
 	sim->dongles = NULL;
 	sim->coders = NULL;
